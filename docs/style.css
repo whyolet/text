@@ -190,22 +190,25 @@ a,
 .button {
   cursor: pointer;
   user-select: none;
-  touch-action: none;
 }
 
-.button.icon,
-.button.rounded {
+.icon.button,
+.rounded.button {
   border-radius: var(--icon);
 }
 
-.button.icon {
+.icon.button {
   width: var(--icon);
   height: var(--icon);
   text-align: center;
   line-height: var(--icon);
+
+  /* Required for advanced clicks of `ib`,
+  but breaks Search scroll if applied to any `.button` */
+  touch-action: none;
 }
 
-.button.rounded {
+.rounded.button {
   padding: var(--gap);
 }
 
