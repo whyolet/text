@@ -117,10 +117,7 @@ const onSearchInput = () => {
       for (const tag of inTexts) add(items, tag, {find: true});
     }
   } else {
-    items.push(o(".item header",
-      ic("history"),
-      "Recent",
-    ));
+    addHeader(items, "history", "Recent");
 
     for (const tag of mem.recentTags) add(items, tag);
 
