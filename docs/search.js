@@ -80,24 +80,42 @@ const onSearchInput = () => {
 
   if (query) {
     const lowerQuery = query.toLowerCase();
+    const inTags = [];
+    const inTexts = [];
 
-    const tags = [];
     for (const page of Object.values(mem.pages)) {
+      if (
+        page.text &&
+        page
+        .tag
+        .toLowerCase()
+        .includes(lowerQuery)
+      ) inTags.push(page.tag);
+
       if (
         page
         .text
         .toLowerCase()
         .includes(lowerQuery)
-      ) tags.push(page.tag);
+      ) inTexts.push(page.tag);
     }
 
-    if (tags.length) {
-      addHeader(items, "find_in_page", "Found");
-    } else addHeader(items, "search_off", "Not found!");
+    if (
+      !inTags.length &&
+      !inTexts.length
+    ) addHeader(items, "search_off", "Not found!");
 
-    tags.sort();
-    for (const tag of tags) add(items, tag);
+    if (inTags.length) {
+      addHeader(items, "folder_open", "Found in tag");
+      inTags.sort();
+      for (const tag of inTags) add(items, tag);
+    }
 
+    if (inTexts.length) {
+      addHeader(items, "find_in_page", "Found in text");
+      inTexts.sort();
+      for (const tag of inTexts) add(items, tag, {find: true});
+    }
   } else {
     items.push(o(".item header",
       ic("history"),
@@ -116,13 +134,13 @@ const onSearchInput = () => {
     }
 
     if (tags.length) {
-      addHeader(items, "sort_by_alpha", "Tags");
+      addHeader(items, "folder_open", "All tags");
       tags.sort();
       for (const tag of tags) add(items, tag);
     }
 
     if (dates.length) {
-      addHeader(items, "calendar_month", "Dates");
+      addHeader(items, "calendar_month", "All dates");
       dates.sort();
       for (const tag of dates) add(items, tag);
     }
@@ -145,15 +163,16 @@ const addHeader = (items, icon, text) => {
 
 /// add
 
-const add = (items, tag) => {
+const add = (items, tag, props) => {
+  const {find} = props ?? {};
   const el = o(".item button", tag);
   if (tag === mem.page.tag) {
     onClick(el, () => {
-      mem.fromSearch = true;
+      mem.fromSearch = find;
       history.back();
     });
   } else onClick(el, () => {
-    mem.fromSearch = true;
+    mem.fromSearch = find;
     openScreen(screenTypes.page, {
       replace: true,
       tag,
