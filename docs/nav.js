@@ -28,7 +28,7 @@ import {getPersisted, tryPersist} from "./local.js";
 import {getDone, getPage, openPage, openPageByTag, save, splitDoneText, zeroCursor} from "./page.js";
 import {openSearch} from "./search.js";
 import {check, getSel, setSel} from "./sel.js";
-import {ask, closeDialog, enter, fatal, getDateInput, debounce, hide, hideOverlay, o, on, say, show, showDateInput, showOverlay, toast, ui, warn} from "./ui.js";
+import {ask, choose, closeDialog, enter, fatal, getDateInput, debounce, hide, hideOverlay, mi, o, on, say, show, showDateInput, showOverlay, toast, ui, warn} from "./ui.js";
 
 export const folder = "📂";
 const folderCodePoint = folder.codePointAt(0);
@@ -40,14 +40,35 @@ let ignoreBackOrForward = 0;
 
 export const getNow = () => (new Date()).toISOString();
 
-/// getToday in local TZ
+/// getLocalDate, getToday
 
-export const getToday = () => {
-  const date = new Date();
+export const getLocalDate = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+};
+
+export const getToday = () => getLocalDate(new Date());
+
+/// addDays, addMonths
+
+const addDays = (days, base) => {
+  const date = base ?
+    new Date(base)
+    : new Date();
+  date.setDate(date.getDate() + days);
+  return date;
+};
+
+const addMonths = (months, base) => {
+  const date = base ?
+    new Date(base)
+    : new Date();
+  const day = date.getDate();
+  date.setMonth(date.getMonth() + months);
+  if (date.getDate() !== day) date.setDate(0); // End of previous month.
+  return date;
 };
 
 /// getNextDate
@@ -64,6 +85,13 @@ export const getNextDate = (props) => {
   );
   return date.toISOString().split("T")[0];
 };
+
+/// getWeekday
+
+export const getWeekday = (dateTag) => new Intl.DateTimeFormat(
+  undefined,
+  {weekday: "short"},
+).format(new Date(dateTag + "T00:00:00"));
 
 /// isDateTag
 
@@ -493,10 +521,41 @@ export const onMoveToNext = async () => {
   await onMoveToDateInput(nextDate);
 };
 
-export const onMoveToDate = () => {
+export const onMoveToDate = async () => {
   const {start, end} = getSel({wholeLines: true});
   setSel(start, end);
-  showDateInput(ui.moveToDateInput);
+  const t = addDays(0);
+
+  const action = await choose(
+    "Move to",
+    mv(t, "Today"),
+    mv(addDays(1, t), "Tomorrow"),
+    mv(addDays(4, t), "Half Week"),
+    mv(addDays(7, t), "Next Week"),
+    mv(addMonths(1, t), "Next Month"),
+    mv(addMonths(12, t), "Next Year"),
+    mi(
+      "calendar_month",
+      "Select in Calendar",
+      () => showDateInput(
+        ui.moveToDateInput,
+      )
+    ),
+  );
+  if (!action) return;
+
+  await action();
+};
+
+const mv = (dateObj, label) => {
+  const date = getLocalDate(dateObj);
+  if (date === mem.page.tag) return null;
+
+  return mi(
+    null,
+    o("span.mono", `${getWeekday(date)} ${date} ${label}`),
+    () => onMoveToDateInput(date),
+  );
 };
 
 const onMoveToDateInput = async (date) => {

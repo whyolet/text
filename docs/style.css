@@ -217,6 +217,7 @@ a:active,
 a:active > .icon,
 .button:active,
 .button:active > .icon,
+.button:active > span,
 ::selection {
   color: var(--notice);
   background-color: var(--selection);
@@ -242,6 +243,11 @@ b {
 
 .in {
   padding-left: var(--icon);
+}
+
+.mono {
+  font-family: "SourceCodePro", monospace;
+  font-weight: 400;
 }
 
 /** header **/
@@ -352,8 +358,6 @@ textarea {
   /* scrollbar-width: thin; */
   resize: none;
   touch-action: pan-y;
-  font-family: "SourceCodePro", monospace;
-  font-weight: 400;
 }
 
 /** closable **/
@@ -523,6 +527,9 @@ textarea {
 
 .dialog > .closable {
   padding: 0 var(--gap);
+
+  /* Unexpected selection on `ib` long click */
+  user-select: none;
 }
 
 .dialog > .choose {

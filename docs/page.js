@@ -28,7 +28,7 @@ import {detectGestures} from "./gesture.js";
 import {autoindent, onDedent, onIndent} from "./indent.js";
 import {updateLineFormOnSelChange} from "./line.js";
 import {onMenu} from "./menu.js";
-import {detectTag, folder, getNextDate, getNow, getToday, hideAtticForms, homeTag, isDateTag, onBack, onMoveOverdue, onMoveToDate, onMoveToNext, onOpenDate, onOpenDateOrToday, onOpenHome, onOpenTag, openScreen, screenTypes, showOrHideOverdue, unidle} from "./nav.js";
+import {detectTag, folder, getNextDate, getNow, getToday, getWeekday, hideAtticForms, homeTag, isDateTag, onBack, onMoveOverdue, onMoveToDate, onMoveToNext, onOpenDate, onOpenDateOrToday, onOpenHome, onOpenTag, openScreen, screenTypes, showOrHideOverdue, unidle} from "./nav.js";
 import {addToRecentTags, onSearch} from "./search.js";
 import {doneTester, onCheck, onDuplicate, onErase, onList, onMoveDown, onMoveToBottom, onMoveToTop, onMoveUp, onSelAll, onSelLine, setSel} from "./sel.js";
 import {anim, debounce, enter, hide, ib, o, on, onClick, toast, ui} from "./ui.js";
@@ -48,7 +48,7 @@ export const initPageUI = () => {
   ui.header = o(".header");
   onClick(ui.header, onHeader);
 
-  ui.ta = o("textarea");
+  ui.ta = o("textarea.mono");
   on(ui.ta, "beforeinput", onBeforeInput);
   on(ui.ta, "input", onInput);
   on(document, "selectionchange", onSelChange);
@@ -94,7 +94,6 @@ export const initPageUI = () => {
     }),
     ib("send", "n", onMoveToNext, {
       longAction: onMoveToDate,
-      longNeedsUserActivation: true,
     }),
     ib("south", "d", onMoveDown, {
       longAction: onMoveToBottom,
@@ -277,14 +276,9 @@ const getHeader = (page) => {
   const {tag} = page;
   if (!isDateTag(tag)) return tag;
 
-  const weekday = new Intl.DateTimeFormat(
-    undefined,
-    {weekday: "short"},
-  ).format(new Date(tag + "T00:00:00"));
-
   return `${tag === getToday() ?
     "Today " : ""
-  }${weekday} ${tag}`;
+  }${getWeekday(tag)} ${tag}`;
 };
 
 /// onHeader
